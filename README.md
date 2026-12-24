@@ -53,6 +53,7 @@ magpie tool magpie-screen-history_status
   - 每次截屏后清理超过保留时长的旧文件；启动时也会清理上次遗留的过期文件与残留 `.tmp`；
   - 同一截屏目录使用 Windows 命名互斥量保证只有一个 worker；旧 worker 在插件重启后自动退出，新 worker 等待接管。
 - 插件进程每 2 秒更新一次 `.worker-heartbeat`，worker 同时检查父进程 PID：插件关闭或 Magpie 退出后，worker 会在约 10 秒内自动退出，不会残留后台截屏进程。
+- 插件带有看门狗：若 worker 意外退出或插件重载时旧 worker 尚未释放互斥量，会在几秒内自动重新拉起 worker。
 
 ## 文件与存储
 

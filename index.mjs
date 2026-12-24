@@ -35,6 +35,7 @@ const TS_RE = /^(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})_mon(\d+)\.png$/
 
 const worker = {
   heartbeatTimer: null,
+  watchdogTimer: null,
   child: null,
   error: null,
 }
@@ -237,19 +238,9 @@ function touchHeartbeat(cfg) {
   }
 }
 
-function ensureWorker(cfg) {
+function spawnWorker(cfg) {
   if (process.platform !== "win32") return
-  if (worker.heartbeatTimer) return
-  try {
-    mkdirSync(cfg.dir, { recursive: true })
-  } catch (err) {
-    worker.error = `无法创建截屏目录 ${cfg.dir}: ${err.message}`
-    return
-  }
-  touchHeartbeat(cfg)
-  worker.heartbeatTimer = setInterval(() => touchHeartbeat(cfg), 2000)
-  worker.heartbeatTimer.unref?.()
-
+  if (worker.child) return
   if (!existsSync(WORKER_SCRIPT)) {
     worker.error = `找不到截屏 worker 脚本: ${WORKER_SCRIPT}`
     return
@@ -291,6 +282,33 @@ function ensureWorker(cfg) {
   } catch (err) {
     worker.error = `启动截屏 worker 失败: ${err.message}`
   }
+}
+
+function ensureWorker(cfg) {
+  if (process.platform !== "win32") return
+  if (worker.heartbeatTimer) return
+  try {
+    mkdirSync(cfg.dir, { recursive: true })
+  } catch (err) {
+    worker.error = `无法创建截屏目录 ${cfg.dir}: ${err.message}`
+    return
+  }
+  touchHeartbeat(cfg)
+  worker.heartbeatTimer = setInterval(() => touchHeartbeat(cfg), 2000)
+  worker.heartbeatTimer.unref?.()
+
+  spawnWorker(cfg)
+  // If a plugin reload races with the previous worker still holding the
+  // directory mutex, the first attempt can exit without taking over. Keep a
+  // small watchdog that starts a new worker whenever no live worker is known.
+  worker.watchdogTimer = setInterval(() => {
+    if (worker.child) return
+    const state = readWorkerState(cfg)
+    const pid = state && Number.isInteger(Number(state.pid)) ? Number(state.pid) : 0
+    if (pid > 0 && isPidAlive(pid)) return
+    spawnWorker(cfg)
+  }, 3000)
+  worker.watchdogTimer.unref?.()
 }
 
 function isPidAlive(pid) {
