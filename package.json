@@ -1,0 +1,41 @@
+{
+  "name": "magpie-screen-history",
+  "version": "0.1.0",
+  "description": "Per-second screen history for Magpie: captures every monitor to PNG once a second, keeps the last hour, and exposes query/capture tools as an MCP server.",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "capture.ps1",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "magpie",
+    "magpie-plugin",
+    "screenshot",
+    "screen-history",
+    "mcp"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Helloqiyuan/magpie-screen-history.git"
+  },
+  "homepage": "https://github.com/Helloqiyuan/magpie-screen-history#readme",
+  "bugs": {
+    "url": "https://github.com/Helloqiyuan/magpie-screen-history/issues"
+  },
+  "magpie": {
+    "name": "Magpie Screen History",
+    "summary": {
+      "en": "Record every monitor once a second, keep the last hour, and look back at any moment through MCP tools.",
+      "zh": "每秒截屏一次并保留最近一小时，通过 MCP 工具回看任意时刻的屏幕画面。"
+    }
+  }
+}
